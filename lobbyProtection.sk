@@ -1,0 +1,40 @@
+# ==========================================
+# LOBBY PROTECTION
+# ==========================================
+
+function isLobby(p: player) :: boolean:
+    if {_p}'s world is world "lobby":
+        return true
+
+on damage:
+    if attacker is player:
+        if isLobby(attacker) is true:
+            cancel event
+
+
+on food level change:
+    if isLobby(player) is true:
+        cancel event
+
+on break:
+    if isLobby(player) is true:
+        cancel event
+
+on place:
+    if isLobby(player) is true:
+        cancel event
+
+on block damage:
+    if isLobby(player) is true:
+        cancel event
+
+on shoot:
+    if shooter is player:
+        if isLobby(shooter) is true:
+            cancel event
+
+on projectile hit:
+    if event-location's world is world "lobby":
+        cancel event
+
+

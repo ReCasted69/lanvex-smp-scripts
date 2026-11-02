@@ -1,0 +1,30 @@
+command /testwelcome:
+    trigger:
+        welcomeGUI0(player)
+
+
+function welcomeGUI0(p: player):
+    set {_gui} to chest inventory with 3 rows named "<dark purple><bold><italic>Welcome!"
+    fillGUI({_gui}, 3, gray stained glass pane named " ")
+    set slot 13 of {_gui} to nether star named "<cyan>Welcome to %{visuals.servername}%<reset><cyan>!" with lore "<white>We would like you to pass the basic setup, %nl%<white>click the eye of ender when you are ready!"
+    set slot 22 of {_gui} to ender eye named "<lime>Next!"
+    open {_gui} to {_p}
+function welcomeGUI1(p: player):
+    set {_gui} to chest inventory with 3 rows named "<dark purple><bold><italic>Welcome! <gray> / <black>[<orange>1<black>]<reset> <yellow>Sidebar"
+    fillGUI({_gui}, 3, gray stained glass pane named " ")
+    settingsButtonSidebar({_p}, {_gui})
+    open {_gui} to {_p}
+
+on inventory click:
+    if name of current inventory of player is "<dark purple><bold><italic>Welcome!":
+        cancel event
+        if index of clicked slot is 22:
+            welcomeGUI1(player)
+            play sound "ui.button.click" to player
+    else if name of current inventory of player is "<dark purple><bold><italic>Welcome! <gray> / <black>[<orange>1<black>]<reset> <yellow>Sidebar":
+        cancel event
+        if index of clicked slot is 10:
+            settingsClickSidebar(player)
+            play sound "ui.button.click" to player
+
+

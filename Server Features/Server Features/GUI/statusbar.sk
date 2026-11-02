@@ -1,0 +1,21 @@
+function sendExecutingStatusBar(p: player, action: text, args: text):
+    if {_args} is "<none>":
+        set {_args} to ""
+    else if {_action} is "sending_command":
+        send action bar "<dark green>Sending Command..." to {_p}
+    if {_action} is "sending_message":
+        send action bar "<dark green>Sending Message..." to {_p}
+    else if {_action} is "sending_command":
+        send action bar "<dark green>Sending Command '%{_args}%'..." to {_p}
+
+
+function sendExecutedStatusBar(p: player, action: text):
+    if {_action} is "sending_message":
+        wait 0.5 seconds
+        send action bar "<green>Done!" to {_p} 
+    else if {_action} is "sending_command":
+        wait 0.5 seconds
+        send action bar "<green>Done!" to {_p}
+on any command:
+    sendExecutingStatusBar(player, "sending_command", "%command%")
+    sendExecutedStatusBar(player, "sending_command")

@@ -1,0 +1,217 @@
+
+on join:
+    set {_uuid} to uuid of player
+
+    if {sidebar::mode::%{_uuid}%} is not set:
+        set {sidebar::mode::%{_uuid}%} to "full"
+
+    if {sidebar::showip::%{_uuid}%} is not set:
+        set {sidebar::showip::%{_uuid}%} to false
+
+    if {gameplay.fullbright::%{_uuid}%} is not set:
+        set {gameplay.fullbright::%{_uuid}%} to false
+
+    if {gameplay.chatmessages::%{_uuid}%} is not set:
+        set {gameplay.chatmessages::%{_uuid}%} to true
+    
+
+command /settings:
+    trigger:
+        settingsGUI(player)
+
+
+function settingsGUI(p: player):
+    set {_gui} to chest inventory with 4 rows named "<dark gray><bold>⚙ Settings"
+    fillGUI({_gui}, 4, gray stained glass pane named " ")
+    set slot 0 of {_gui} to {_p}'s skull named "<gray>Your Profile" with lore "%nl%<yellow><bold>%{_p}'s name%%nl%%nl%<yellow>IP: <gray>%{_p}'s ip%%nl%<orange>UUID: <gray>%uuid of {_p}%"
+    set slot 8 of {_gui} to crimson sign named "<yellow>Settings GUI is in-Dev" with lore "<red>Version %{version}%%nl%<dark red>Expect bugs!"
+    set slot 35 of {_gui} to barrier block named "<dark red>Close" with lore " "
+    set slot 10 of {_gui} to brush named "<lime>Visuals"
+    set slot 11 of {_gui} to repeating command block named "<dark purple>Server"
+    set slot 12 of {_gui} to iron pickaxe named "<green>Gameplay"
+    open {_gui} to {_p}
+function settingsApproveGUI(p: player):
+    set {_gui} to chest inventory with 3 rows named "<lime>Approve <dark gray>/ <red>Deny"
+    fillGUI({_gui}, 3, gray stained glass pane named " ")
+    set slot 11 of {_gui} to lime wool named "&a&lApprove" with lore "&7Click to approve."
+    set slot 15 of {_gui} to red wool named "&c&lDeny" with lore "&7Click to deny."
+    open {_gui} to {_p}
+function settingsGUIvisuals(p: player):
+    set {_gui} to chest inventory with 4 rows named "<dark gray><bold>⚙ Settings <white>/ <reset><lime>Visuals"
+    fillGUI({_gui}, 4, gray stained glass pane named " ")
+    settingsButtonSidebar({_p}, {_gui})
+    set slot 35 of {_gui} to barrier block named "<dark red>Close" with lore " "
+    set slot 34 of {_gui} to ender eye named "<white>Back to the main menu"
+    open {_gui} to {_p}
+
+function settingsGUIserver(p: player):
+    set {_gui} to chest inventory with 2 rows named "<dark gray><bold>⚙ Settings <white>/ <reset><dark purple>Server"
+    fillGUI({_gui}, 2, gray stained glass pane named " ")
+    set slot 0 of {_gui} to {_p}'s skull named "<gray>You" with lore "<gray>Nickname: <orange>%{_p}%%nl%<gray>UUID: <orange>%uuid of {_p}%%nl%<gray>IP: <orange>%{_p}'s ip%%nl%<gray>Status: <lime>connected%nl%<gray>Ping: %getPlayerPing({_p})%<orange>ms"
+    set slot 17 of {_gui} to barrier block named "<dark red>Close" with lore " "
+    set slot 9 of {_gui} to minecart with tnt named "<red>Reset Your settings" with lore "<gray>All your settings will be set to default values"
+    set slot 16 of {_gui} to ender eye named "<white>Back to the main menu"
+    open {_gui} to {_p}
+
+function settingsGUIgameplay(p: player):
+    set {_gui} to chest inventory with 4 rows named "<dark gray><bold>⚙ Settings <white>/ <reset><dark green>Gameplay"
+    fillGUI({_gui}, 4, gray stained glass pane named " ")
+    settingsButtonFullbright({_p}, {_gui})
+    settingsButtonChatMessages({_p}, {_gui})
+    set slot 35 of {_gui} to barrier block named "<dark red>Close" with lore " "
+    set slot 34 of {_gui} to ender eye named "<white>Back to the main menu"
+    open {_gui} to {_p}
+
+# ============================================================
+# BUTTON UPDATE FUNCTIONS
+# ============================================================
+
+function settingsButtonSidebar(p: player, gui: inventory):
+    set {_mode} to {sidebar::mode::%uuid of {_p}%}
+    if {_mode} is "none":
+        set {_item} to red dye
+        set {_text} to "<white><bold>-> <red>Invisible"
+    else if {_mode} is "partial":
+        set {_item} to yellow dye
+        set {_text} to "<white><bold>-> <yellow>Slim"
+    else:
+        set {_item} to lime dye
+        set {_text} to "<white><bold>-> <green>Full"
+    set slot 10 of {_gui} to {_item} named "<orange>Sidebar Size" with lore "%{_text}%%nl%<dark gray>Invisible / Partial / Full"
+
+function settingsButtonFullbright(p: player, gui: inventory):
+    if {gameplay.fullbright::%uuid of {_p}%} is false:
+        set {_item} to lever
+        set {_text} to "<white><bold>-> <red>Disabled"
+    else: 
+        set {_item} to torch
+        set {_text} to "<white><bold>-> <green>Enabled"
+
+    set slot 10 of {_gui} to {_item} named "<yellow>Fullbright" with lore "%{_text}%%nl%<dark gray>Disabled / Enabled"
+
+function settingsButtonChatMessages(p: player, gui: inventory):
+    if {gameplay.chatmessages::%uuid of {_p}%} is false:
+        set {_item} to barrier 
+        set {_text} to "<white><bold>-> <red>Disabled"
+    else: 
+        set {_item} to pale oak sign
+        set {_text} to "<white><bold>-> <green>Enabled"
+
+    set slot 11 of {_gui} to {_item} named "<yellow>Chat Messages" with lore "%{_text}%%nl%<dark gray>Disabled / Enabled"
+
+function settingsApproveAction(p: player, action: text, redirect: text):
+    if {_action} is "reset_settings":
+        clearSettings({_p})
+        settingsGUIserver({_p})
+function settingsDenyAction(p: player, redirect: text):
+    if {_redirect} is "settings.server":
+        settingsGUIserver({_p})
+# ============================================================
+# BUTTON ACTION FUNCTIONS
+# ============================================================
+function settingsClickSidebar(p: player):
+    if {sidebar::mode::%uuid of {_p}%} is "none":
+        set {sidebar::mode::%uuid of {_p}%} to "partial"
+
+    else if {sidebar::mode::%uuid of {_p}%} is "partial":
+        set {sidebar::mode::%uuid of {_p}%} to "full"
+
+    else:
+        set {sidebar::mode::%uuid of {_p}%} to "none"
+
+    settingsButtonSidebar({_p}, current inventory of {_p})
+function settingsClickFullbright(p: player):
+    if {gameplay.fullbright::%uuid of {_p}%} is true:
+        set {gameplay.fullbright::%uuid of {_p}%} to false
+    else:
+        set {gameplay.fullbright::%uuid of {_p}%} to true
+
+    setFullbright({_p})
+    settingsButtonFullbright({_p}, current inventory of {_p})
+
+function settingsClickChatMessages(p: player):
+    if {gameplay.chatmessages::%uuid of {_p}%} is true:
+        set {gameplay.chatmessages::%uuid of {_p}%} to false
+    else:
+        set {gameplay.chatmessages::%uuid of {_p}%} to true
+
+    settingsButtonChatMessages({_p}, current inventory of {_p})
+# ============================================================
+# INVENTORY CLICK
+# ============================================================
+
+on inventory click:
+    if name of current inventory of player is "<dark gray><bold>⚙ Settings":
+        cancel event
+
+        if index of clicked slot is 10:
+            settingsGUIvisuals(player)
+            play sound "ui.button.click" to player
+        if index of clicked slot is 11:
+            settingsGUIserver(player)
+            play sound "ui.button.click" to player 
+        if index of clicked slot is 12:
+            settingsGUIgameplay(player)
+            play sound "ui.button.click" to player 
+        else if index of clicked slot is 35:
+            close player's inventory
+            play sound "ui.button.click" to player
+
+
+    else if name of current inventory of player is "<dark gray><bold>⚙ Settings <white>/ <reset><lime>Visuals":
+        cancel event
+        if index of clicked slot is 35:
+            close player's inventory
+            play sound "ui.button.click" to player
+
+        else if index of clicked slot is 34:
+            settingsGUI(player)
+            play sound "ui.button.click" to player
+
+        else if index of clicked slot is 10:
+            settingsClickSidebar(player)
+            play sound "ui.button.click" to player
+    else if name of current inventory of player is "<dark gray><bold>⚙ Settings <white>/ <reset><dark purple>Server":
+        cancel event
+        if index of clicked slot is 17:
+            close player's inventory
+            play sound "ui.button.click" to player
+        if index of clicked slot is 9:
+            settingsApproveGUI(player)
+            play sound "ui.button.click" to player
+
+        else if index of clicked slot is 16:
+            settingsGUI(player)
+            play sound "ui.button.click" to player
+    else if name of current inventory of player is "<dark gray><bold>⚙ Settings <white>/ <reset><dark green>Gameplay":
+        cancel event
+        if index of clicked slot is 35:
+            close player's inventory
+            play sound "ui.button.click" to player
+
+        else if index of clicked slot is 34:
+            settingsGUI(player)
+            play sound "ui.button.click" to player
+
+        else if index of clicked slot is 10:
+            settingsClickFullbright(player)
+            play sound "ui.button.click" to player
+        else if index of clicked slot is 11:
+            settingsClickChatMessages(player)
+            play sound "ui.button.click" to player
+    else if name of current inventory of player is "<lime>Approve <dark gray>/ <red>Deny":
+        cancel event
+        if clicked slot is 11:
+            settingsApproveAction(player, "settings_reset", "none")
+        else if clicked slot is 15:
+            settingsDenyAction(player, "settings.server")
+function fillGUI(gui: inventory, rows: number, item: item):
+    loop ({_rows} * 9) times:
+        set slot (loop-number - 1) of {_gui} to {_item}
+function clearSettings(p: player):
+    delete {sidebar::mode::%uuid of {_p}%}
+    delete {sidebar::showip::%uuid of {_p}%}
+    delete {gameplay.fullbright::%uuid of {_p}%}
+    delete {gameplay.chatmessages::%uuid of {_p}%}
+
+
