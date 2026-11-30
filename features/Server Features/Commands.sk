@@ -69,3 +69,13 @@ command /startbackupsession:
         send title "<red>SHUTTING DOWN" to all players for 5 seconds
         wait 10 ticks
         kick all players due to "<orange>Server is shutting down for backup. <lime><italic>Please rejoin in a few minutes."
+
+command /help:
+    trigger:
+        send formatted "<dark gray><bold>--------------------<reset><dark gray><bold>[<orange> <reset><yellow>Help<reset><dark gray><bold> ]<reset><dark gray><bold>--------------------"
+        send formatted "<gray>Welcome to %{visuals.servername}%! Here are some useful commands:"
+        send formatted "<gray>/msg <player> <message> <dark gray>- <white>Sends a private message to a player."
+        send formatted "<gray>/world lobby <dark gray>- <white>Teleports you to the lobby world."
+        send formatted "<gray>/world survival <dark gray>- <white>Teleports you to the survival world."
+        send formatted "<gray>/help <dark gray>- <white>Shows this help message."      
+        send formatted "<dark gray><bold>---------------------------------------------"
