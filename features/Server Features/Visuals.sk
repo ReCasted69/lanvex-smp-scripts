@@ -57,13 +57,13 @@ function formatTablist(player: player, ping: text, tps: text, online: number):
 function getPlayerPing(player: player) :: text:
     set {_ping} to {_player}'s ping
     if {_ping} is less than 150:
-        return "<lime>%{_ping}%"
+        return "<lime>%{_ping}%<gray>ms"
     if {_ping} is less than 250:
-        return "<yellow>%{_ping}%"
+        return "<yellow>%{_ping}%<gray>ms"
     if {_ping} is less than 300:
-        return "<orange>%{_ping}%"
+        return "<orange>%{_ping}%<gray>ms"
     else:
-        return "<red>%{_ping}%"
+        return "<red>%{_ping}%<gray>ms"
 
 function getTPS() :: text:
     set {_tps} to tps from last 1 minute

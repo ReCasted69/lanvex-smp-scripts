@@ -1,8 +1,3 @@
-on load:
-    set {_json} to "{""display"":{""icon"":{""id"":""minecraft:end_crystal""},""title"":{""text"":""Welcome to LANVEX SMP!"",""color"":""gold"",""bold"":true},""description"":{""text"":""Join LANVEX SMP for the first time."",""color"":""light_purple""},""frame"":""task"",""show_toast"":true,""announce_to_chat"":true},""criteria"":{""custom_trigger"":{""trigger"":""minecraft:impossible""}}}"
-    load advancement {_json} with key "lanvex:join_advancement"
-
-
 on join:
     set join message to "<orange><bold>%player% <lime>joined the <magenta>game<lime>!"
     play sound "block.note_block.pling" with pitch 1 to all players 

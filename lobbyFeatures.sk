@@ -1,0 +1,128 @@
+# =========================================================
+# FUNCTIONS
+# =========================================================
+
+function isLobby(p: player) :: boolean:
+    if {_p}'s world is world "lobby":
+        return true
+    else:
+        return false
+
+function lobbyBlock(p: player):
+    send action bar "<red>You can't do that in world <white>'<orange>lobby<white>'<red>!" to {_p}
+
+
+# =========================================================
+# COMBAT
+# =========================================================
+
+on damage:
+    if attacker is a player:
+        if isLobby(attacker) is true:
+            cancel event
+            lobbyBlock(attacker)
+
+
+# =========================================================
+# PLAYER
+# =========================================================
+
+on food level change:
+    if isLobby(player) is true:
+        cancel event
+        lobbyBlock(player)
+
+
+# =========================================================
+# BLOCK INTERACTIONS
+# =========================================================
+
+on break:
+    if isLobby(player) is true:
+        cancel event
+        lobbyBlock(player)
+
+on place:
+    if isLobby(player) is true:
+        cancel event
+        lobbyBlock(player)
+
+on block damage:
+    if isLobby(player) is true:
+        cancel event
+        lobbyBlock(player)
+
+on drop:
+    if isLobby(player) is true:
+        if event-item is book named "<orange><bold>⚙ Settings" with lore "<yellow>Right Click to open!":
+            lobbyBlock(player)
+            cancel event
+# =========================================================
+# PROJECTILES
+# =========================================================
+on explosion prime:
+    if event-entity's world is world "lobby":
+        cancel event
+on shoot:
+    if shooter is a player:
+        if isLobby(shooter) is true:
+            cancel event
+            lobbyBlock(shooter)
+
+on projectile hit:
+    if event-location's world is world "lobby":
+        cancel event
+options:
+    settings-book-name: <orange><bold>⚙ Settings
+    settings-book-lore: <yellow>Right Click to open!
+    settings-book-min-space: 3
+
+
+# Check available hotbar slots
+function hasSettingsBookSpace(p: player) :: boolean:
+    set {_empty} to 0
+
+    loop 9 times:
+        if slot (loop-number - 1) of {_p}'s inventory is air:
+            add 1 to {_empty}
+
+    if {_empty} is greater than or equal to {@settings-book-min-space}:
+        return true
+
+    return false
+
+
+# Give book on join
+on join:
+    if isLobby(player) is true:
+        if hasSettingsBookSpace(player) is true:
+            give 1 book named "{@settings-book-name}" with lore "{@settings-book-lore}" to player
+
+
+every 10 ticks:
+    loop all players:
+        if isLobby(loop-player) is true:
+            set {_books} to amount of books named "{@settings-book-name}" in loop-player's inventory
+
+            if {_books} is 0:
+                if hasSettingsBookSpace(loop-player) is true:
+                    give 1 book named "{@settings-book-name}" with lore "{@settings-book-lore}" to loop-player
+
+            else if {_books} is greater than 1:
+                remove ({_books} - 1) of books named "{@settings-book-name}" from loop-player's inventory
+
+        else:
+            loop all items in loop-player's inventory:
+                if loop-item is book:
+                    if name of loop-item is "{@settings-book-name}":
+                        if lore of loop-item contains "{@settings-book-lore}":
+                            remove loop-item from loop-player's inventory
+
+
+# Open Settings GUI
+on right click:
+    if isLobby(player) is true:
+        if player's tool is book named "{@settings-book-name}":
+            cancel event
+            settingsGUI(player)
+            play sound "block.chest.open" to player

@@ -1,8 +1,8 @@
 on load:
     set {visuals.maxonlineplayers} to 200
-    set {visuals.servername} to "<dark purple><bold><italic>ʟᴀɴᴠᴇx <gold><bold><italic>ꜱᴍᴘ<reset>"
+    set {visuals.servername} to "<dark purple><bold><light_blue>⚔</light_blue> <italic>ʟᴀɴᴠᴇx <gold>ꜱᴍᴘ</gold> <light_blue>⚔</light_blue><reset>"
     set {visuals.announcementtitle} to ""
     set {visuals.announcementtext} to ""
     set {ownername} to "ReCasted_"
-    set {visuals.servericon} to "<red><bold>Survival"
+    set {visuals.servericon} to "<red><bold>Survival <red>♥"
     set {version} to "<gray><italic>0.9.5-11.10.26-global<reset>"

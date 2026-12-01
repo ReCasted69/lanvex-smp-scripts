@@ -73,9 +73,11 @@ command /startbackupsession:
 command /help:
     trigger:
         send formatted "<dark gray><bold>--------------------<reset><dark gray><bold>[<orange> <reset><yellow>Help<reset><dark gray><bold> ]<reset><dark gray><bold>--------------------"
-        send formatted "<gray>Welcome to %{visuals.servername}%! Here are some useful commands:"
         send formatted "<gray>/msg <player> <message> <dark gray>- <white>Sends a private message to a player."
-        send formatted "<gray>/world lobby <dark gray>- <white>Teleports you to the lobby world."
+        send formatted "<gray>/world lobby <dark gray>- <white>Teleports you to the lobby."
         send formatted "<gray>/world survival <dark gray>- <white>Teleports you to the survival world."
+        send formatted "<gray>/tpa <dark gray>- <white>Teleports you to the nether world."
+        send formatted "<gray>/tpahere <dark gray>- <white>Teleports a player to you."
+        send formatted "<gray>/settings <dark gray>- <white>Opens the settings menu."
         send formatted "<gray>/help <dark gray>- <white>Shows this help message."      
         send formatted "<dark gray><bold>---------------------------------------------"
