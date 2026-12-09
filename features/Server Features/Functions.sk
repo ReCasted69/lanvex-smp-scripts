@@ -218,4 +218,13 @@ function setPlayerRank(p: player):: text:
         return "<dark gray><<light red>OP<dark gray>><<orange>%{_p}%<dark gray>><reset>"
     else:
         return "<dark gray><<orange>%{_p}%<dark gray>><reset>"
+function playSFX(p: player, sfx: text):
+    if {_sfx} is "cwf.itemframe-visible":
+        play sound "block.lever.click" with volume 0.7 and pitch 1 to {_p} 
+
+    else if {_sfx} is "cwf.itemframe-invisible":
+        play sound "block.lever.click" with volume 0.7 and pitch 0.5 to {_p} 
+
+    else if {_sfx} is "cwf.anvil-repair":
+        play sound "block.smithing_table.use" with volume 1 and pitch 1 to {_p} 
 

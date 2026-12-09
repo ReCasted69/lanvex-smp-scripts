@@ -53,12 +53,7 @@ on world change:
 on chat:
     cancel event
     sendChatMessage(player, message)
-on right click on item frame or glow item frame:
-    if player is sneaking:
-        if player's tool is not air:
-            stop
-        cancel event
-        toggle visibility of clicked entity
+
 on first join:
     send "<green><bold>Welcome to the server! We recommend to lower your GUI scale for better experience." to player
     wait 5 ticks

@@ -1,0 +1,51 @@
+on right click on item frame or glow item frame:
+    if player is sneaking:
+        if player's tool is not air:
+            stop
+        cancel event
+        toggle visibility of clicked entity
+        if visibility of clicked entity is true:
+            playSFX(player, "cwf.itemframe-visible")
+        else:
+            playSFX(player, "cwf.itemframe-invisible")
+on right click on anvil or chipped anvil or damaged anvil:
+    if player is holding iron ingot:
+        cancel event
+
+        set {_facing} to facing of event-block
+
+        if event-block is damaged anvil:
+            set event-block to chipped anvil
+        else if event-block is chipped anvil:
+            set event-block to anvil
+        else:
+            stop
+
+        set facing of event-block to {_facing}
+        remove 1 iron ingot from player's inventory
+        playSFX(player, "cwf.anvil-repair")
+
+every 1 tick:
+    loop all players:
+        if {gameplay.tooltips::%uuid of loop-player%} is true:
+            if targeted block of loop-player is chipped anvil or damaged anvil:
+                send action bar "<orange>Right Click with <white>Iron Ingot <orange>to repair" to loop-player
+
+            else if targeted entity of loop-player is item frame:
+                send action bar "<orange>Right Click while sneaking to toggle visibility" to loop-player
+
+            else if targeted entity of loop-player is glow item frame:
+                send action bar "<orange>Right Click while sneaking to toggle visibility" to loop-player
+
+            else:
+                send action bar "" to loop-player
+        else:
+            send action bar "" to loop-player
+on load:
+    register shaped recipe:
+        id: "custom_star_sword"
+        result: nether star named "&bStar Sword"
+        shape: " D ", " D ", " S "
+        ingredients:
+            set ingredient of "D" to diamond
+            set ingredient of "S" to stick

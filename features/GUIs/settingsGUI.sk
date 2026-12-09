@@ -29,6 +29,9 @@ on join:
 
     if {gameplay.chatmessages::%{_uuid}%} is not set:
         set {gameplay.chatmessages::%{_uuid}%} to true
+    if {gameplay.tooltips::%{_uuid}%} is not set:
+        set {gameplay.tooltips::%{_uuid}%} to true
+
 
 
 # ============================================================
@@ -67,6 +70,7 @@ function settingsGUIvisuals(p: player):
     fillGUI({_gui}, 4, gray stained glass pane named " ")
 
     settingsButtonSidebar({_p}, {_gui})
+    settingsButtonTooltips({_p}, {_gui})
 
     set slot 34 of {_gui} to ender eye named "<white>Back to the main menu"
     set slot 35 of {_gui} to barrier block named "<dark red>Close" with lore " "
@@ -156,7 +160,15 @@ function settingsButtonChatMessages(p: player, gui: inventory):
 
     set slot 11 of {_gui} to {_item} named "<yellow>Chat Messages" with lore "%{_text}%%nl%<dark gray>Disabled / Enabled"
 
+function settingsButtonTooltips(p: player, gui: inventory):
+    if {gameplay.tooltips::%uuid of {_p}%} is true:
+        set {_item} to light
+        set {_text} to "<white><bold>-> <green>Enabled"
 
+    else:
+        set {_item} to barrier
+        set {_text} to "<white><bold>-> <red>Disabled"
+    set slot 11 of {_gui} to {_item} named "<yellow>Tooltips" with lore "%{_text}%%nl%<dark gray>Disabled / Enabled"
 # ============================================================
 # SETTING ACTIONS
 # ============================================================
@@ -197,7 +209,15 @@ function settingsClickChatMessages(p: player):
         set {gameplay.chatmessages::%{_uuid}%} to true
 
     settingsButtonChatMessages({_p}, current inventory of {_p})
+function settingsClickTooltips(p: player):
+    set {_uuid} to uuid of {_p}
 
+    if {gameplay.tooltips::%{_uuid}%} is true:
+        set {gameplay.tooltips::%{_uuid}%} to false
+    else:
+        set {gameplay.tooltips::%{_uuid}%} to true
+
+    settingsButtonTooltips({_p}, current inventory of {_p})
 
 # ============================================================
 # CONFIRMATION ACTIONS
@@ -246,6 +266,10 @@ on inventory click:
 
         if index of clicked slot is 10:
             settingsClickSidebar(player)
+            play sound "ui.button.click" to player
+        
+        if index of clicked slot is 11:
+            settingsClickTooltips(player)
             play sound "ui.button.click" to player
 
         else if index of clicked slot is 34:

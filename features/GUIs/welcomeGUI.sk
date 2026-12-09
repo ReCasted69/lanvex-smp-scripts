@@ -19,10 +19,16 @@ function welcomeGUI2(p: player):
     set {_gui} to chest inventory with 3 rows named "<dark purple><bold><italic>Welcome! <gray> / <white>... <gray>/ <black>[<orange>2<black>]<reset> <red>Chat"
     fillGUI({_gui}, 3, gray stained glass pane named " ")
     settingsButtonChatMessages({_p}, {_gui})
-    set slot 22 of {_gui} to ender eye named "<lime>Complete setup!"
+    set slot 22 of {_gui} to ender eye named "<lime>Next!"
     open {_gui} to {_p}
 function welcomeGUI3(p: player):
-    set {_gui} to chest inventory with 3 rows named "<dark purple><bold><italic>Welcome! <gray> / <white>...... <gray>/ <black>[<orange>3<black>]<reset> <green>Complete"
+    set {_gui} to chest inventory with 3 rows named "<dark purple><bold><italic>Welcome! <gray> / <white>...... <gray>/ <black>[<orange>3<black>]<reset> <lime>Gameplay"
+    fillGUI({_gui}, 3, gray stained glass pane named " ")
+    settingsButtonTooltips({_p}, {_gui})
+    set slot 22 of {_gui} to ender eye named "<lime>Complete setup!"
+    open {_gui} to {_p}
+function welcomeGUI4(p: player):
+    set {_gui} to chest inventory with 3 rows named "<gray>......... <gray>/ <black>[<orange>4<black>]<reset> <green>Complete"
     fillGUI({_gui}, 3, gray stained glass pane named " ")
     set slot 13 of {_gui} to nether star named "<green>Setup complete!" with lore "%nl%<white>You have completed the basic setup, %nl%<white>click the eye of ender to start your adventure!%nl%%nl%%nl%<dark gray>Change settings anytime in <white><italic>/settings<dark gray>."
     set slot 22 of {_gui} to ender eye named "<lime>Start the adventure!"
@@ -50,7 +56,15 @@ on inventory click:
         else if index of clicked slot is 22:
             welcomeGUI3(player)
             play sound "ui.button.click" to player
-    else if name of current inventory of player is "<dark purple><bold><italic>Welcome! <gray> / <white>...... <gray>/ <black>[<orange>3<black>]<reset> <green>Complete":
+    else if name of current inventory of player is "<dark purple><bold><italic>Welcome! <gray> / <white>...... <gray>/ <black>[<orange>3<black>]<reset> <lime>Gameplay":
+        cancel event
+        if index of clicked slot is 12:
+            settingsClickTooltips(player)
+            play sound "ui.button.click" to player
+        else if index of clicked slot is 22:
+            welcomeGUI4(player)
+            play sound "ui.button.click" to player
+    else if name of current inventory of player is "<gray>......... <gray>/ <black>[<orange>4<black>]<reset> <green>Complete":
         cancel event
         if index of clicked slot is 22:
             close player's inventory
