@@ -1,7 +1,3 @@
-# =========================================================
-# FUNCTIONS
-# =========================================================
-
 function isLobby(p: player) :: boolean:
     if {_p}'s world is world "lobby":
         return true
@@ -12,10 +8,6 @@ function lobbyBlock(p: player):
     send action bar "<red>You can't do that in world <white>'<orange>lobby<white>'<red>!" to {_p}
 
 
-# =========================================================
-# COMBAT
-# =========================================================
-
 on damage:
     if attacker is a player:
         if isLobby(attacker) is true:
@@ -23,19 +15,12 @@ on damage:
             lobbyBlock(attacker)
 
 
-# =========================================================
-# PLAYER
-# =========================================================
-
 on food level change:
     if isLobby(player) is true:
         cancel event
         lobbyBlock(player)
 
 
-# =========================================================
-# BLOCK INTERACTIONS
-# =========================================================
 
 on break:
     if isLobby(player) is true:
@@ -57,9 +42,6 @@ on drop:
         if event-item is book named "<orange><bold>⚙ Settings" with lore "<yellow>Right Click to open!":
             lobbyBlock(player)
             cancel event
-# =========================================================
-# PROJECTILES
-# =========================================================
 on explosion prime:
     if event-entity's world is world "lobby":
         cancel event
@@ -77,8 +59,6 @@ options:
     settings-book-lore: <yellow>Right Click to open!
     settings-book-min-space: 3
 
-
-# Check available hotbar slots
 function hasSettingsBookSpace(p: player) :: boolean:
     set {_empty} to 0
 
@@ -91,8 +71,6 @@ function hasSettingsBookSpace(p: player) :: boolean:
 
     return false
 
-
-# Give book on join
 on join:
     if isLobby(player) is true:
         if hasSettingsBookSpace(player) is true:
@@ -118,8 +96,6 @@ every 10 ticks:
                         if lore of loop-item contains "{@settings-book-lore}":
                             remove loop-item from loop-player's inventory
 
-
-# Open Settings GUI
 on right click:
     if isLobby(player) is true:
         if player's tool is book named "{@settings-book-name}":

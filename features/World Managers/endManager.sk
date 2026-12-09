@@ -11,11 +11,6 @@ on load:
     if {end.open} is not set:
         set {end.open} to false
 
-
-# ==========================================
-# PLAYER COUNT CHECK
-# ==========================================
-
 every 5 seconds:
     if {end.dragon-killed} is true:
         if {end.open} is false:
@@ -57,11 +52,6 @@ every 5 seconds:
 
                     play sound "entity.enderman.teleport" with volume 2 and pitch 0.5 to loop-player
 
-
-# ==========================================
-# BLOCK ENTRY TO CLOSED END
-# ==========================================
-
 on teleport:
     if {end.dragon-killed} is true:
         stop
@@ -78,10 +68,6 @@ on teleport:
         play sound "block.note_block.bass" with volume 1 and pitch 0.5 to player
 
 
-# ==========================================
-# ENDER DRAGON DEATH
-# ==========================================
-
 on death of ender dragon:
     set {end.dragon-killed} to true
     set {end.open} to true
@@ -94,10 +80,6 @@ on death of ender dragon:
     play sound "ui.toast.challenge_complete" with volume 2 and pitch 1 to all players
     play sound "entity.ender_dragon.death" with volume 2 and pitch 1 to all players
 
-
-# ==========================================
-# END STATUS COMMAND
-# ==========================================
 
 command /endstatus:
     trigger:
@@ -117,11 +99,6 @@ command /endstatus:
             send "&7Status: &cClosed"
             send "&7Players online: &f%number of all players%"
             send "&7Required: &f{@required-players}"
-
-
-# ==========================================
-# RESET END EVENT
-# ==========================================
 
 command /endreset:
     permission: op

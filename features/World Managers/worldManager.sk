@@ -1,8 +1,3 @@
-
-# =========================================================
-# CONFIGURATION
-# =========================================================
-
 options:
     lobby-world: lobby
     lobby-x: -20.5
@@ -17,22 +12,9 @@ options:
     world-command-cooldown: 30 seconds
 
 
-# =========================================================
-# FUNCTIONS
-# =========================================================
-
-# -------------------------
-# Lobby spawn
-# -------------------------
-
 function lobbySpawn(p: player):
     set {_loc} to location({@lobby-x}, {@lobby-y}, {@lobby-z}, world "{@lobby-world}")
     teleport {_p} to {_loc}
-
-
-# -------------------------
-# Survival world check
-# -------------------------
 
 function isSurvivalWorld(w: world) :: boolean:
     set {_name} to name of {_w}
@@ -48,11 +30,6 @@ function isSurvivalWorld(w: world) :: boolean:
 
     return false
 
-
-# -------------------------
-# Disabled world check
-# -------------------------
-
 function isWorldDisabled(w: world) :: boolean:
     set {_name} to name of {_w}
 
@@ -60,11 +37,6 @@ function isWorldDisabled(w: world) :: boolean:
         return true
 
     return false
-
-
-# -------------------------
-# Session reset
-# -------------------------
 
 function resetSession(p: player):
     set {_uuid} to {_p}'s uuid
@@ -75,35 +47,20 @@ function resetSession(p: player):
     delete {world.timer::%{_uuid}%}
 
 
-# -------------------------
-# Save survival location
-# -------------------------
-
 function saveWorldLocation(p: player):
     set {_uuid} to {_p}'s uuid
     set {_world} to {_p}'s world
-
-    # Only save survival dimensions
     if isSurvivalWorld({_world}) is false:
         stop
-
-    # Never save disabled worlds
     if isWorldDisabled({_world}) is true:
         stop
-
-    # Save complete location, including dimension
     set {world.survival.loc::%{_uuid}%} to {_p}'s location
 
-
-# -------------------------
-# Save session
-# -------------------------
 
 function saveSession(p: player):
     set {_uuid} to {_p}'s uuid
     set {_world} to {_p}'s world
 
-    # Save survival location
     if isSurvivalWorld({_world}) is true:
         saveWorldLocation({_p})
         set {world::%{_uuid}%} to "survival"
@@ -111,11 +68,6 @@ function saveSession(p: player):
         set {world::%{_uuid}%} to "lobby"
 
     set {world.timer::%{_uuid}%} to now
-
-
-# -------------------------
-# Check session validity
-# -------------------------
 
 function hasValidSession(p: player) :: boolean:
     set {_uuid} to {_p}'s uuid
@@ -128,32 +80,22 @@ function hasValidSession(p: player) :: boolean:
 
     return false
 
-
-# -------------------------
-# Restore session
-# -------------------------
-
 function restoreSession(p: player):
     set {_uuid} to {_p}'s uuid
 
-    # Previous session was lobby
     if {world::%{_uuid}%} is not "survival":
         lobbySpawn({_p})
         delete {world.timer::%{_uuid}%}
         stop
 
-    # Check saved survival location
     if {world.survival.loc::%{_uuid}%} is set:
         set {_loc} to {world.survival.loc::%{_uuid}%}
         set {_world} to world of {_loc}
 
-        # Saved world is available
         if isWorldDisabled({_world}) is false:
             teleport {_p} to {_loc}
             delete {world.timer::%{_uuid}%}
             stop
-
-    # Fallback to Overworld spawn
     set {_world} to world "{@survival-world}"
 
     if {_world} is set:
@@ -161,35 +103,22 @@ function restoreSession(p: player):
             teleport {_p} to spawn of {_world}
             delete {world.timer::%{_uuid}%}
             stop
-
-    # Survival unavailable
     resetSession({_p})
     lobbySpawn({_p})
-
-
-# -------------------------
-# Enable world
-# -------------------------
 
 function enableWorld(w: world):
     set {_name} to name of {_w}
     delete {disabledworlds::%{_name}%}
 
 
-# -------------------------
-# Disable world
-# -------------------------
-
 function disableWorld(w: world):
     set {_name} to name of {_w}
 
     set {disabledworlds::%{_name}%} to true
 
-    # Evacuate players
     loop all players:
         if name of loop-player's world is {_name}:
 
-            # Remove invalid saved location
             set {_uuid} to loop-player's uuid
 
             if {world.survival.loc::%{_uuid}%} is set:
@@ -204,11 +133,6 @@ function disableWorld(w: world):
 
             send "&cThis world has been disabled." to loop-player
 
-
-# =========================================================
-# PLAYER DEATH / RESPAWN
-# =========================================================
-
 on death:
     if victim is player:
         if name of victim's world is "{@lobby-world}":
@@ -222,59 +146,32 @@ on respawn:
         set respawn location to location({@lobby-x}, {@lobby-y}, {@lobby-z}, world "{@lobby-world}")
         delete {world.respawn-lobby::%{_uuid}%}
 
-
-# =========================================================
-# PLAYER JOIN
-# =========================================================
-
 on join:
     wait 1 tick
 
-    # New player or expired session
     if hasValidSession(player) is false:
         resetSession(player)
         lobbySpawn(player)
         stop
-
-    # Restore previous session
     restoreSession(player)
-
-
-# =========================================================
-# PLAYER QUIT
-# =========================================================
-
 on quit:
     saveSession(player)
-
-
-# =========================================================
-# WORLD CHANGE PROTECTION
-# =========================================================
 
 on world change:
     wait 1 tick
 
     set {_world} to player's world
-
-    # Disabled world protection
     if isWorldDisabled({_world}) is true:
         set {world::%player's uuid%} to "lobby"
         lobbySpawn(player)
         send "&cThat world is currently disabled." to player
         stop
 
-    # Update survival session
     if isSurvivalWorld({_world}) is true:
         saveWorldLocation(player)
         set {world::%player's uuid%} to "survival"
     else:
         set {world::%player's uuid%} to "lobby"
-
-
-# =========================================================
-# TELEPORT PROTECTION
-# =========================================================
 
 on teleport:
     set {_targetWorld} to world of event-location
@@ -284,14 +181,8 @@ on teleport:
         send "&cThat world is currently disabled." to player
         stop
 
-    # Save previous survival location before leaving
     if isSurvivalWorld(player's world) is true:
         saveWorldLocation(player)
-
-
-# =========================================================
-# PORTAL PROTECTION
-# =========================================================
 
 on portal:
     set {_targetWorld} to world of event-location
@@ -300,29 +191,17 @@ on portal:
         cancel event
         send "&cThat world is currently disabled." to player
         stop
-
-    # Save previous survival location
     if isSurvivalWorld(player's world) is true:
         saveWorldLocation(player)
 
 
-# =========================================================
-# WORLD COMMAND
-# =========================================================
-
 command /world [<text>]:
     trigger:
-
-        # Argument validation
         if arg-1 is not set:
             send "&cUsage: /world <lobby/survival>"
             stop
 
         set {_uuid} to player's uuid
-
-        # -------------------------
-        # Lobby
-        # -------------------------
 
         if arg-1 is "lobby":
 
@@ -340,22 +219,16 @@ command /world [<text>]:
                 send "&eYou are already in the lobby."
                 stop
 
-        # -------------------------
-        # Survival
-        # -------------------------
-
         else if arg-1 is "survival":
 
             if isSurvivalWorld(player's world) is true:
                 send "&eYou are already in survival."
                 stop
 
-            # Get last saved location
             if {world.survival.loc::%{_uuid}%} is set:
                 set {_loc} to {world.survival.loc::%{_uuid}%}
                 set {_targetWorld} to world of {_loc}
 
-                # Saved dimension is disabled
                 if isWorldDisabled({_targetWorld}) is true:
                     set {_loc} to location(0, 0, 0, world "{@survival-world}")
                     set {_targetWorld} to world "{@survival-world}"
@@ -363,7 +236,6 @@ command /world [<text>]:
             else:
                 set {_targetWorld} to world "{@survival-world}"
 
-            # Survival world unavailable
             if {_targetWorld} is not set:
                 send "&cSurvival world is unavailable."
                 stop
@@ -371,12 +243,8 @@ command /world [<text>]:
             if isWorldDisabled({_targetWorld}) is true:
                 send "&cSurvival world is currently disabled."
                 stop
-
-            # First visit or invalid saved location
             if {_loc} is not set:
                 set {_loc} to spawn of {_targetWorld}
-
-            # Validate saved location
             if world of {_loc} is not {_targetWorld}:
                 set {_loc} to spawn of {_targetWorld}
 
@@ -385,18 +253,11 @@ command /world [<text>]:
             send "&7Available: &elobby, survival"
             stop
 
-        # -------------------------
-        # Cooldown
-        # -------------------------
-
         if {world.cooldown::%{_uuid}%} is set:
             if difference between now and {world.cooldown::%{_uuid}%} < {@world-command-cooldown}:
                 send "&cYou must wait before switching worlds again."
                 stop
 
-        # -------------------------
-        # Teleport
-        # -------------------------
 
         if arg-1 is "lobby":
             saveWorldLocation(player)
@@ -407,15 +268,9 @@ command /world [<text>]:
             set {world::%{_uuid}%} to "survival"
             teleport player to {_loc}
 
-        # Start cooldown
         set {world.cooldown::%{_uuid}%} to now
 
         send "&aTeleporting to &e%arg-1%&a."
-
-
-# =========================================================
-# DISABLE / ENABLE WORLD
-# =========================================================
 
 command /disableworld <text>:
     permission: op
@@ -428,24 +283,16 @@ command /disableworld <text>:
             stop
 
         set {_worldName} to name of {_world}
-
-        # Lobby protection
         if {_worldName} is "{@lobby-world}":
             send "&cYou cannot disable the lobby world."
             stop
 
-        # Toggle
         if isWorldDisabled({_world}) is true:
             enableWorld({_world})
             send "&aWorld &e%{_worldName}% &ahas been enabled."
         else:
             disableWorld({_world})
             send "&cWorld &e%{_worldName}% &chas been disabled."
-
-
-# =========================================================
-# TAB COMPLETION
-# =========================================================
 
 on tab complete of "/world":
     set tab completions for position 1 to "lobby" and "survival"
