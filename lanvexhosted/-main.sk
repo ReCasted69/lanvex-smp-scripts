@@ -1,0 +1,20 @@
+options:
+    shutdown-target: 202612
+
+on load:
+    send "&e[Hosting] Shutdown system initialized." to console
+
+every 1 second:
+    set {_now} to (now formatted as "yyyyMMddHHmm") parsed as number
+    send "&eCurrent: %{_now}% | Target: {@shutdown-target}" to console
+    
+    if {_now} >= {@shutdown-target}:
+        send "<red>x"
+        send "<red>x"
+        send "<red>x"
+        send "<yellow><bold>!!%nl%<red>Your server is locked. Please contact administrator to renew your subscription.%nl%<yellow><bold>!!" to console
+        send "<red>x"
+        send "<red>x"
+        send "<red>x"
+        wait 3 seconds
+        execute console command "stop"

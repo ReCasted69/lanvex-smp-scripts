@@ -1,0 +1,200 @@
+command /money [<text>] [<offline player>] [<number>] [<number>]:
+    aliases: m
+    trigger:
+        if arg-1 is not set:
+            set {_balance} to getMoney(player)
+            set {_formattedBalance} to parseCurrency({_balance})
+            send "%{economy::settings::prefix}% <orange>%player%<green>'s balance is %{_formattedBalance}%" to player
+            
+        else if arg-1 is "balance" or "bal":
+            set {_balance} to getMoney(player)
+            set {_formattedBalance} to parseCurrency({_balance})
+            send "%{economy::settings::prefix}% <orange>%player%<green>'s balance is %{_formattedBalance}%" to player
+            
+        else if arg-1 is "send":
+            if arg-2 is not set:
+                send "%{economy::settings::prefix}% <red>Please specify a player." to player
+                stop
+            if arg-3 is not set:
+                send "%{economy::settings::prefix}% <red>Please specify a valid amount." to player
+                stop
+            if "%arg-3%" is "NaN" or "Infinity" or "-Infinity":
+                send "%{economy::settings::prefix}% <red>Please specify a valid number." to player
+                stop
+                
+            sendMoney(player, arg-2, arg-3)
+
+        else if arg-1 is "sell":
+            if arg-2 is not set:
+                send "%{economy::settings::prefix}% <red>Please specify a player." to player
+                stop
+            if arg-2 is not online:
+                send "%{economy::settings::prefix}% <red>That player must be online to buy items." to player
+                stop
+            if arg-3 is not set:
+                send "%{economy::settings::prefix}% <red>Please specify the item count." to player
+                stop
+            if arg-4 is not set:
+                send "%{economy::settings::prefix}% <red>Please specify the price." to player
+                stop
+                
+            sellItem(player, arg-2 parsed as player, arg-3, arg-4)
+            
+        else:
+            send "%{economy::settings::prefix}% <red>Usage: /money <balance|send|sell> [player] [amount/count] [price]" to player
+
+
+
+
+            
+        else:
+            send "%{economy::settings::prefix}% <red>Usage: /money <balance|send> [player] [amount]" to player
+command /money-approve:
+    trigger:
+        set {_u} to player's uuid
+        if {trade::%{_u}%::seller} is not set:
+            send "%{economy::settings::prefix}% <red>You don't have any pending trade offers." to player
+            stop
+
+        set {_seller} to {trade::%{_u}%::seller}
+        set {_sellStack} to {trade::%{_u}%::item}
+        set {_count} to {trade::%{_u}%::count}
+        set {_cost} to {trade::%{_u}%::cost}
+        delete {trade::%{_u}%::*}
+
+        # Re-verify everything before finalizing (anti-dupe / anti-scam)
+        if {_seller} is not online:
+            send "%{economy::settings::prefix}% <red>Trade failed: <orange>%{_seller}%<red> is no longer online." to player
+            stop
+        if {_seller}'s inventory does not contain {_sellStack}:
+            send "%{economy::settings::prefix}% <red>Trade failed: <orange>%{_seller}%<red> no longer has the items!" to player
+            send "%{economy::settings::prefix}% <red>Trade failed: You no longer have the offered items!" to {_seller}
+            stop
+        if player's inventory cannot hold {_sellStack}:
+            send "%{economy::settings::prefix}% <red>Trade failed: Your inventory is full!" to player
+            send "%{economy::settings::prefix}% <red>Trade failed: <orange>%player%<red>'s inventory is full!" to {_seller}
+            stop
+        if getMoney(player) < {_cost}:
+            send "%{economy::settings::prefix}% <red>Trade failed: You no longer have enough money!" to player
+            send "%{economy::settings::prefix}% <red>Trade failed: <orange>%player%<red> doesn't have enough money!" to {_seller}
+            stop
+
+        # Execute transaction
+        remove {_sellStack} from {_seller}'s inventory
+        give {_sellStack} to player's inventory
+        removeMoney(player, {_cost})
+        addMoney({_seller}, {_cost})
+
+        set {_formattedCost} to parseCurrency({_cost})
+        send "%{economy::settings::prefix}% <green>You sold <orange>%{_count}%x %{_sellStack}%<green> to <orange>%player%<green> for <orange>%{_formattedCost}%<green>." to {_seller}
+        send "%{economy::settings::prefix}% <green>You bought <orange>%{_count}%x %{_sellStack}%<green> from <orange>%{_seller}%<green> for <orange>%{_formattedCost}%<green>." to player
+
+command /money-deny:
+    trigger:
+        set {_u} to player's uuid
+        if {trade::%{_u}%::seller} is not set:
+            send "%{economy::settings::prefix}% <red>You don't have any pending trade offers." to player
+            stop
+
+        set {_seller} to {trade::%{_u}%::seller}
+        delete {trade::%{_u}%::*}
+
+        send "%{economy::settings::prefix}% <red>You declined the trade offer from <orange>%{_seller}%<red>." to player
+        if {_seller} is online:
+            send "%{economy::settings::prefix}% <orange>%player%<red> declined your trade offer." to {_seller}
+command /economy [<text>] [<offline player>] [<number>]:
+    aliases: eco
+    permission: economy.admin
+    permission message: %{economy::settings::prefix}% <red>You do not have permission to use this command.
+    trigger:
+        if arg-1 is not set:
+            send "%{economy::settings::prefix}% <red>Usage: /economy <add|remove|set|reset|check> <player> [amount]" to player
+            stop
+
+        if arg-2 is not set:
+            send "%{economy::settings::prefix}% <red>Please specify a player." to player
+            stop
+
+        if arg-2 has not played before:
+            send "%{economy::settings::prefix}% <red>That player has never joined the server." to player
+            stop
+
+        # Check another player's balance
+        if arg-1 is "check" or "bal" or "balance":
+            set {_bal} to parseCurrency(getMoney(arg-2))
+            send "%{economy::settings::prefix}% <orange>%arg-2%<green>'s balance is <orange>%{_bal}%<green>." to player
+            stop
+
+        # Reset player's balance to 0
+        if arg-1 is "reset":
+            setMoney(arg-2, 0)
+            set {_formatted} to parseCurrency(0)
+            send "%{economy::settings::prefix}% <green>Reset <orange>%arg-2%<green>'s balance to <orange>%{_formatted}%<green>." to player
+            if arg-2 is online:
+                send "%{economy::settings::prefix}% <green>Your balance was reset to <orange>%{_formatted}%<green>." to arg-2
+            stop
+
+        # Validate amount for add / remove / set
+        if arg-3 is not set:
+            send "%{economy::settings::prefix}% <red>Please specify a valid amount." to player
+            stop
+        if "%arg-3%" is "NaN" or "Infinity" or "-Infinity":
+            send "%{economy::settings::prefix}% <red>Please specify a valid number." to player
+            stop
+
+        if arg-1 is "add" or "give":
+            if arg-3 <= 0:
+                send "%{economy::settings::prefix}% <red>Amount must be greater than 0." to player
+                stop
+            addMoney(arg-2, arg-3)
+            set {_formatted} to parseCurrency(arg-3)
+            set {_newBal} to parseCurrency(getMoney(arg-2))
+            send "%{economy::settings::prefix}% <green>Added <orange>%{_formatted}%<green> to <orange>%arg-2%<green>'s balance (New: <orange>%{_newBal}%<green>)." to player
+            if arg-2 is online:
+                send "%{economy::settings::prefix}% <green>You received <orange>%{_formatted}%<green> from an admin." to arg-2
+
+        else if arg-1 is "remove" or "take":
+            if arg-3 <= 0:
+                send "%{economy::settings::prefix}% <red>Amount must be greater than 0." to player
+                stop
+            # Clamp removal so balance doesn't go negative
+            set {_current} to getMoney(arg-2)
+            set {_toRemove} to min(arg-3, {_current})
+            removeMoney(arg-2, {_toRemove})
+            set {_formatted} to parseCurrency({_toRemove})
+            set {_newBal} to parseCurrency(getMoney(arg-2))
+            send "%{economy::settings::prefix}% <green>Removed <orange>%{_formatted}%<green> from <orange>%arg-2%<green>'s balance (New: <orange>%{_newBal}%<green>)." to player
+            if arg-2 is online:
+                send "%{economy::settings::prefix}% <orange>%{_formatted}%<red> was removed from your balance by an admin." to arg-2
+
+        else if arg-1 is "set":
+            if arg-3 < 0:
+                send "%{economy::settings::prefix}% <red>Balance cannot be negative." to player
+                stop
+            setMoney(arg-2, arg-3)
+            set {_formatted} to parseCurrency(arg-3)
+            send "%{economy::settings::prefix}% <green>Set <orange>%arg-2%<green>'s balance to <orange>%{_formatted}%<green>." to player
+            if arg-2 is online:
+                send "%{economy::settings::prefix}% <green>Your balance was set to <orange>%{_formatted}%<green>." to arg-2
+
+        else:
+            send "%{economy::settings::prefix}% <red>Usage: /economy <add|remove|set|reset|check> <player> [amount]" to player
+
+on tab complete of "/economy" and "/eco":
+    if player has permission "economy.admin":
+        set tab completions for position 1 to "add", "remove", "set", "reset" and "check"
+        set tab completions for position 2 to all players
+        if tab arg-1 is "add", "remove" or "set":
+            set tab completions for position 3 to 100, 1000, 10000 and 100000
+
+
+
+on tab complete of "/money" and "/m":
+    set tab completions for position 1 to "balance", "bal", "send" and "sell"
+    if tab arg-1 is "send":
+        set tab completions for position 2 to all players
+        set tab completions for position 3 to 100, 200, 500 and 1000
+    else if tab arg-1 is "sell":
+        set tab completions for position 2 to all players
+        set tab completions for position 3 to 1, 16, 32 and 64
+        set tab completions for position 4 to 100, 500, 1000 and 5000

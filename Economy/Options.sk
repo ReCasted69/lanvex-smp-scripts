@@ -1,0 +1,2 @@
+on load:
+    set {economy::settings::prefix} to "<dark gray>[<green>$<dark gray>]<reset>"

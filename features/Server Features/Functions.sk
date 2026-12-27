@@ -198,7 +198,7 @@ function formatMessage(p: player, msg: text) :: text:
         set {_date} to formatted now as "MM/dd/yyyy"
         set {_time} to formatted now as "HH:mm:ss"
         replace all "@time" with "<orange><underline>%{_date}%<gray>, <orange>%{_time}%<reset>" in {_msg}
-    sendExecutingStatusBar({_p}, "sending_message", "<none>")
+    ({_p}, "sending_message", "<none>")
     return {_msg}
 function sendChatMessage(p: player, msg: text):
     set {_msg} to formatted formatMessage({_p}, {_msg})
@@ -210,7 +210,7 @@ function sendChatMessage(p: player, msg: text):
 
         else:
             send mini message from "<red>Your message was not sent. <red>Enable <italic>Chat Messages<reset> in the <click:run_command:/settings><yellow>Settings <red>(CLICK!)<reset>  menu." to {_p}
-    sendExecutedStatusBar({_p}, "sending_message")
+    ({_p}, "sending_message")
 function setPlayerRank(p: player):: text:
     if {_p}'s name is {ownername}:
         return "<dark gray><<purple><bold><italic>ᴏᴡɴᴇʀ<dark gray>><<orange>%{_p}%<dark gray>><reset>"

@@ -3,15 +3,16 @@ every 1 second:
     set {_date} to getDate()
     set {_online} to amount of players
     loop all players:
+        set {_money} to getMoney(loop-player)
         set {_ping} to getPlayerPing(loop-player)
-        formatSidebar(loop-player, {_ping}, {_tps}, {_date})
+        formatSidebar(loop-player, {_ping}, {_tps}, {_date}, {_money})
         formatTablist(loop-player, {_ping}, {_tps}, {_online})
         if name of current inventory of loop-player is "<dark gray><bold>⚙ Settings <white>/ <reset><dark purple>Server":
             set slot 0 of loop-player's current inventory to loop-player's skull named "<gray>You" with lore "<gray>Nickname: <orange>%loop-player%%nl%<gray>UUID: <orange>%uuid of loop-player%%nl%<gray>IP: <orange>%loop-player's ip%%nl%<gray>Status: <lime>connected%nl%<gray>Ping: %{_ping}%<orange>ms"
 
 
 
-function formatSidebar(player: player, ping: text, tps: text, date: text):
+function formatSidebar(player: player, ping: text, tps: text, date: text, money: text):
     set {_mode} to {sidebar::mode::%uuid of {_player}%}
 
     if {_mode} is "none":
@@ -23,12 +24,13 @@ function formatSidebar(player: player, ping: text, tps: text, date: text):
             set {mode.sidebar::%uuid of {_player}%} to "partial"
             clear {_player}'s fastboard
 
-        set title of {_player}'s fastboard to formatted "%{visuals.servername}%"
+        set title of {_player}'s fastboard to formatted "%{visuals.servername-small}%"
         set line 1 of {_player}'s fastboard to formatted "<white>Online: <yellow>%amount of players% <white>/ <yellow>%{visuals.maxonlineplayers}%"
         set line 2 of {_player}'s fastboard to formatted ""
-        set line 3 of {_player}'s fastboard to formatted "<dark gray>TPS: %{_tps}%"
-        set line 4 of {_player}'s fastboard to formatted "%{visuals.announcementtitle}%"
-        set line 5 of {_player}'s fastboard to formatted "%{visuals.announcementtext}%"
+        set line 3 of {_player}'s fastboard to formatted "<dark gray>Ping: %{_ping}%"
+        set line 4 of {_player}'s fastboard to formatted "<dark gray>Money: <green>$<orange>%{_money}%"
+        set line 5 of {_player}'s fastboard to formatted "%{visuals.announcementtitle}%"
+        set line 6 of {_player}'s fastboard to formatted "%{visuals.announcementtext}%"
 
     else if {_mode} is "full":
         if {mode.sidebar::%uuid of {_player}%} is not "full":
@@ -41,8 +43,8 @@ function formatSidebar(player: player, ping: text, tps: text, date: text):
         set line 3 of {_player}'s fastboard to formatted "<dark gray><bold>|<reset> <gray>%{_date}%"
         set line 4 of {_player}'s fastboard to formatted "<dark gray><bold>|<reset> <white>Online: <yellow>%amount of players% <white>/ <yellow>%{visuals.maxonlineplayers}%"
         set line 5 of {_player}'s fastboard to formatted "<dark gray><bold>|<reset>"
-        set line 6 of {_player}'s fastboard to formatted "<dark gray><bold>|<reset> TPS: %{_tps}%"
-        set line 7 of {_player}'s fastboard to formatted "<dark gray><bold>|<reset>"
+        set line 6 of {_player}'s fastboard to formatted "<dark gray><bold>|<reset> <dark gray>Ping: %{_ping}%"
+        set line 7 of {_player}'s fastboard to formatted "<dark gray><bold>|<reset> <dark gray>Money: <green>$<orange>%{_money}%"
         set line 8 of {_player}'s fastboard to formatted "<dark gray><bold>|<reset>"
         set line 9 of {_player}'s fastboard to formatted "<dark gray><bold>|<reset> %{visuals.announcementtitle}%"
         set line 10 of {_player}'s fastboard to formatted "<dark gray><bold>|<reset> %{visuals.announcementtext}%"
@@ -52,7 +54,7 @@ function formatSidebar(player: player, ping: text, tps: text, date: text):
 
 function formatTablist(player: player, ping: text, tps: text, online: number):
     set {_player}'s tab list header to formatted "%nl%  %{visuals.servername}%  %nl%<gray>Online: <yellow>%{_online}% <white>/ <yellow>%{visuals.maxonlineplayers}%%nl%<white><gray>Ping: %{_ping}%%nl%<white><gray>TPS: %{_tps}%%nl%"
-    set {_player}'s tab list footer to formatted "%nl%<green>%nl%"
+    set {_player}'s tab list footer to formatted "%nl%"
 
 function getPlayerPing(player: player) :: text:
     set {_ping} to {_player}'s ping
@@ -60,7 +62,7 @@ function getPlayerPing(player: player) :: text:
         return "<lime>%{_ping}%<gray>ms"
     if {_ping} is less than 250:
         return "<yellow>%{_ping}%<gray>ms"
-    if {_ping} is less than 300:
+    if {_ping} is less than 500:
         return "<orange>%{_ping}%<gray>ms"
     else:
         return "<red>%{_ping}%<gray>ms"
@@ -68,7 +70,7 @@ function getPlayerPing(player: player) :: text:
 function getTPS() :: text:
     set {_tps} to tps from last 1 minute
     if {_tps} is less than 10:
-        return "<red>%{_tps}%"
+        return "<red><bold>%{_tps}%"
     else if {_tps} is less than 15:
         return "<orange>%{_tps}%"
     else if {_tps} is less than 19.5:

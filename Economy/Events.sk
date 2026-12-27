@@ -1,0 +1,11 @@
+on join:
+    if {economy::%uuid of {_p}%::balance} is not set:
+        set {economy::%uuid of {_p}%::balance} to 0
+
+on quit:
+    set {_u} to player's uuid
+    if {trade::%{_u}%::seller} is set:
+        set {_seller} to {trade::%{_u}%::seller}
+        delete {trade::%{_u}%::*}
+        if {_seller} is online:
+            send "%{economy::settings::prefix}% <orange>%player%<red> disconnected, cancelling the trade offer." to {_seller}

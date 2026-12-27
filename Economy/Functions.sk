@@ -1,0 +1,123 @@
+function addMoney(p: offline player, amt: number):
+    add {_amt} to {economy::%uuid of {_p}%::balance}
+
+function removeMoney(p: offline player, amt: number):
+    remove {_amt} from {economy::%uuid of {_p}%::balance}
+    if {economy::%uuid of {_p}%::balance} < 0:
+        set {economy::%uuid of {_p}%::balance} to 0
+
+function setMoney(p: offline player, amt: number):
+    set {economy::%uuid of {_p}%::balance} to max(0, {_amt})
+
+function getMoney(p: offline player) :: number:
+    return {economy::%uuid of {_p}%::balance} ? 0
+function parseCurrency(amt: number) :: text:
+    if {_amt} is not set:
+        set {_amt} to 0
+    return "<green>$<orange>%{_amt}%<reset>"
+
+function sendMoney(p: player, target: offline player, amt: number):
+    # 1. Validate sender
+    if {_p} is not set:
+        send "%{economy::settings::prefix}% <red>Internal error: Unknown sender in sendMoney()." to console
+        stop
+
+    # 2. Validate target
+    if {_target} is not set:
+        send "%{economy::settings::prefix}% <orange>Failed to send money: <red>Unknown target." to {_p}
+        stop
+    if {_target} has not played before:
+        send "%{economy::settings::prefix}% <orange>Failed to send money: <red>That player has never joined the server." to {_p}
+        stop
+    if {_p} is {_target}:
+        send "%{economy::settings::prefix}% <orange>Failed to send money: <red>You can't send money to yourself." to {_p}
+        stop
+
+    # 3. Validate amount
+    if {_amt} is not set:
+        send "%{economy::settings::prefix}% <orange>Failed to send money: <red>Invalid amount." to {_p}
+        stop
+    if {_amt} <= 0:
+        send "%{economy::settings::prefix}% <orange>Failed to send money: <red>You can't send amounts less than or equal to zero." to {_p}
+        stop
+
+    # 4. Check if sender has enough money
+    if getMoney({_p}) < {_amt}:
+        send "%{economy::settings::prefix}% <orange>Failed to send money: <red>You don't have enough money!" to {_p}
+        stop
+
+    # 5. Execute transaction
+    removeMoney({_p}, {_amt})
+    addMoney({_target}, {_amt})
+
+    set {_formattedAmt} to parseCurrency({_amt})
+    send "%{economy::settings::prefix}% <green>You have sent <orange>%{_formattedAmt}%<green> to <orange>%{_target}%<green>." to {_p}
+    if {_target} is online:
+        send "%{economy::settings::prefix}% <green>You have received <orange>%{_formattedAmt}%<green> from <orange>%{_p}%<green>." to {_target}
+function sellItem(p: player, target: player, count: number, cost: number):
+    # 1. Validate sender & target
+    if {_p} is not set:
+        send "%{economy::settings::prefix}% <red>Internal error: Unknown seller in sellItem()." to console
+        stop
+    if {_target} is not set:
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>Unknown buyer." to {_p}
+        stop
+    if {_p} is {_target}:
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>You can't sell items to yourself." to {_p}
+        stop
+    if {trade::%{_target}'s uuid%::seller} is set:
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>%{_target}% already has a pending trade offer!" to {_p}
+        stop
+
+    # 2. Validate count & cost
+    if {_count} is not set:
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>Invalid item count." to {_p}
+        stop
+    if {_count} <= 0:
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>Item count must be greater than zero." to {_p}
+        stop
+    if mod({_count}, 1) is not 0:
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>Item count must be a whole number." to {_p}
+        stop
+    if {_cost} is not set:
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>Invalid price." to {_p}
+        stop
+    if {_cost} < 0:
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>Price cannot be negative." to {_p}
+        stop
+    if "%{_cost}%" is "NaN" or "Infinity" or "-Infinity":
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>Invalid price." to {_p}
+        stop
+
+    # 3. Validate held item & buyer balance
+    set {_item} to {_p}'s tool
+    if {_item} is air:
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>You must be holding an item!" to {_p}
+        stop
+
+    set {_sellStack} to {_count} of {_item}
+    if {_p}'s inventory does not contain {_sellStack}:
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>You don't have %{_count}%x of that item!" to {_p}
+        stop
+    if getMoney({_target}) < {_cost}:
+        send "%{economy::settings::prefix}% <orange>Failed to offer item: <red>%{_target}% doesn't have enough money!" to {_p}
+        stop
+
+    # 4. Store pending trade offer using buyer's UUID
+    set {_u} to {_target}'s uuid
+    set {trade::%{_u}%::seller} to {_p}
+    set {trade::%{_u}%::item} to {_sellStack}
+    set {trade::%{_u}%::count} to {_count}
+    set {trade::%{_u}%::cost} to {_cost}
+
+    set {_formattedCost} to parseCurrency({_cost})
+    send "%{economy::settings::prefix}% <green>Sent trade offer of <orange>%{_count}%x %{_item}%<green> to <orange>%{_target}%<green> for <orange>%{_formattedCost}%<green>." to {_p}
+    send "%{economy::settings::prefix}% <orange>%{_p}%<green> wants to sell you <orange>%{_count}%x %{_item}%<green> for <orange>%{_formattedCost}%<green>." to {_target}
+    send "%{economy::settings::prefix}% <green>Type <orange>/money-approve<green> to accept or <red>/money-deny<green> to decline (expires in 60s)." to {_target}
+
+    # 5. Auto-expire after 60 seconds
+    wait 60 seconds
+    if {trade::%{_u}%::seller} is {_p}:
+        delete {trade::%{_u}%::*}
+        send "%{economy::settings::prefix}% <red>Your trade offer to <orange>%{_target}%<red> has expired." to {_p}
+        send "%{economy::settings::prefix}% <red>The trade offer from <orange>%{_p}%<red> has expired." to {_target}
